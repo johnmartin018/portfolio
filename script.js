@@ -1,26 +1,46 @@
-    const html = document.documentElement;
-    const themeToggle = document.getElementById('theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    const scrollTopBtn = document.getElementById('scroll-top-btn');
+const root = document.documentElement;
+const themeToggle = document.getElementById('theme-toggle');
 
-    if (localStorage.theme === 'dark') {
-      html.classList.add('dark');
-      themeIcon.className = 'fa-solid fa-sun text-neutral-300';
-    }
+function labelTheme() {
+  themeToggle.setAttribute('aria-checked', root.classList.contains('dark'));
+}
 
-    themeToggle.addEventListener('click', () => {
-      html.classList.toggle('dark');
-      const isDark = html.classList.contains('dark');
-      localStorage.theme = isDark ? 'dark' : 'light';
-      themeIcon.className = isDark ? 'fa-solid fa-sun text-neutral-300' : 'fa-solid fa-moon text-neutral-700';
-    });
+themeToggle.addEventListener('click', () => {
+  const isDark = root.classList.toggle('dark');
+  try { localStorage.theme = isDark ? 'dark' : 'light'; } catch (e) {}
+  labelTheme();
+});
+labelTheme();
 
-    window.addEventListener('scroll', () => {
-      const show = window.scrollY > 350;
-      scrollTopBtn.classList.toggle('opacity-0', !show);
-      scrollTopBtn.classList.toggle('pointer-events-none', !show);
-    });
+// Project previews: show the project image; play on hover or focus, return to the image on leave
+const canHover = matchMedia('(hover: hover)').matches;
 
-    scrollTopBtn.addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
+document.querySelectorAll('.screen').forEach(screen => {
+  const video = screen.querySelector('video');
+  const play = () => { screen.classList.add('playing'); video.play().catch(() => {}); };
+  const stop = () => { screen.classList.remove('playing'); video.pause(); video.currentTime = 0; };
+
+  screen.addEventListener('mouseenter', play);
+  screen.addEventListener('mouseleave', stop);
+  screen.addEventListener('focus', play);
+  screen.addEventListener('blur', stop);
+
+  // Touch screens have no hover: tap to play or stop
+  if (!canHover) {
+    screen.addEventListener('click', () => (video.paused ? play() : stop()));
+  }
+});
+
+// Show only the first two projects until "See More" is clicked
+const seeMoreBtn = document.getElementById('see-more-btn');
+const extraProjects = Array.from(document.querySelectorAll('.project')).slice(2);
+
+if (extraProjects.length) {
+  extraProjects.forEach(project => { project.hidden = true; });
+  seeMoreBtn.hidden = false;
+
+  seeMoreBtn.addEventListener('click', () => {
+    extraProjects.forEach(project => { project.hidden = false; });
+    seeMoreBtn.remove();
+  });
+}
